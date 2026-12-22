@@ -24,6 +24,7 @@
     const minVal = setName('[data-name="min"]', 'min');
     const maxVal = setName('[data-name="max"]', 'max');
     const regexVal = setName('[data-name="regex"]', 'regex');
+    const section = setName('[data-name="section"]', 'section');
     const htmlVal = setName('[data-name="html"]', 'html');
     const allowedExtensions = setName('[data-name="allowed_extensions"]', 'allowed_extensions');
     const maxFiles = setName('[data-name="max_files"]', 'max_files');
@@ -40,6 +41,7 @@
     if (minVal) minVal.value = item.min ?? '';
     if (maxVal) maxVal.value = item.max ?? '';
     if (regexVal) regexVal.value = item.regex ?? '';
+    if (section) section.value = item.section ?? '';
     if (htmlVal) htmlVal.value = item.html ?? '';
     if (allowedExtensions) allowedExtensions.value = item.allowed_extensions ?? '';
     if (maxFiles) maxFiles.value = item.max_files ?? '';
