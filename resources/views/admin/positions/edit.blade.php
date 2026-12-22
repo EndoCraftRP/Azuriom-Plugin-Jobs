@@ -18,6 +18,7 @@
                 'min' => $f->option('min', ''),
                 'max' => $f->option('max', ''),
                 'regex' => $f->option('regex', ''),
+                'section' => $f->option('section', ''),
                 'html' => $f->option('html', ''),
                 'allowed_extensions' => $f->option('allowed_extensions', ''),
                 'max_files' => $f->option('max_files', ''),
@@ -27,7 +28,7 @@
         })->values();
     @endphp
     <script>window.fieldsData = @json($fieldsData);</script>
-    <script src="{{ plugin_asset('jobs', 'js/admin.js') }}"></script>
+    <script src="{{ plugin_asset('jobs', 'js/position-form.js') }}"></script>
 @endpush
 
 @section('content')

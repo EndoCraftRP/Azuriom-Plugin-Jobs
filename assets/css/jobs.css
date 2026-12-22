@@ -1,0 +1,598 @@
+@font-face {
+    font-family: "EC Bungee";
+    src: url("../fonts/Bungee-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "EC Poppins";
+    src: url("../fonts/Poppins-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "EC Poppins";
+    src: url("../fonts/Poppins-SemiBold.woff2") format("woff2");
+    font-weight: 600 700;
+    font-display: swap;
+}
+
+.ec-jobs {
+    --ecj-gold: var(--theme-button-background);
+    --ecj-block: #101010;
+    --ecj-aside: #484848;
+    --ecj-field: #292d32;
+    --ecj-muted: #c9cdd2;
+    --ecj-error: #ff9d94;
+    --ecj-width: calc(100% + 24px);
+    box-sizing: border-box;
+    width: var(--ecj-width);
+    margin-inline: calc((100% - var(--ecj-width)) / 2);
+    padding: 40px 24px 64px;
+    color: #fff;
+}
+
+.ec-jobs *,
+.ec-jobs *::before,
+.ec-jobs *::after {
+    box-sizing: border-box;
+}
+
+.ec-jobs [hidden] {
+    display: none !important;
+}
+
+.ec-jobs :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+.ec-jobs--list {
+    max-width: 1140px;
+}
+
+.ecj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 18px;
+}
+
+.ecj-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background: var(--ecj-block);
+    border: 1px solid #333;
+}
+
+.ecj-card h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 21px;
+    font-weight: 400;
+}
+
+.ecj-card h2 i {
+    font-size: 22px;
+    line-height: 1;
+    color: var(--ecj-gold);
+}
+
+.ecj-card p {
+    flex: 1;
+    margin: 0;
+    color: #dee2e6;
+}
+
+.ecj-card p.ecj-meta {
+    flex: none;
+    font-size: 14px;
+    color: var(--ecj-muted);
+}
+
+.ec-jobs--page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 24px;
+    font-family: "EC Poppins", Roboto, sans-serif;
+}
+
+.ec-jobs--status {
+    max-width: 900px;
+    flex-flow: column nowrap;
+    align-items: stretch;
+}
+
+.ecj-back {
+    flex: 1 0 100%;
+}
+
+.ecj-title {
+    margin: 0;
+    font-family: "EC Bungee", "EC Poppins", sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    line-height: 1.15;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.ecj-aside {
+    display: flex;
+    flex: 1 1 300px;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 24px;
+    background: var(--ecj-aside);
+    font-size: 15px;
+}
+
+.ecj-aside section > :not(.ecj-title):last-child {
+    margin-bottom: 0;
+}
+
+.ecj-aside .ecj-title {
+    margin-bottom: 12px;
+}
+
+.ecj-aside ul {
+    padding-left: 20px;
+}
+
+.ecj-aside li + li {
+    margin-top: 6px;
+}
+
+.ecj-main {
+    display: flex;
+    flex: 999 1 560px;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.ecj-block {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    padding: 24px;
+    background: var(--ecj-block);
+}
+
+.ecj-notice {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    background: var(--ecj-block);
+    border-left: 4px solid var(--ecj-gold);
+}
+
+.ecj-notice i {
+    font-size: 24px;
+    line-height: 1;
+    color: var(--ecj-gold);
+}
+
+.ecj-notice p {
+    margin: 0;
+}
+
+.ecj-notice a,
+.ecj-errors a {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.ecj-errors {
+    padding: 20px 24px;
+    background: var(--ecj-block);
+    border: 2px solid var(--ecj-error);
+}
+
+.ecj-errors p {
+    margin: 0 0 8px;
+    font-weight: 600;
+    color: var(--ecj-error);
+}
+
+.ecj-errors ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.ecj-hint {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ecj-muted);
+}
+
+.ecj-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.ecj-field {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.ecj-field--full {
+    grid-column: 1 / -1;
+}
+
+.ecj-label {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.ecj-required {
+    color: var(--ecj-gold);
+}
+
+.ecj-optional {
+    color: var(--ecj-muted);
+}
+
+.ec-jobs .ecj-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background-color: var(--ecj-field);
+    color: #fff;
+    color-scheme: dark;
+    font: inherit;
+}
+
+.ec-jobs textarea.ecj-input {
+    min-height: 132px;
+    resize: vertical;
+}
+
+.ec-jobs .ecj-input:hover,
+.ec-jobs .ecj-input:focus {
+    border-color: var(--ecj-gold);
+    outline: 0;
+}
+
+.ec-jobs .ecj-field--error .ecj-input,
+.ec-jobs .ecj-field--error .ecj-files,
+.ec-jobs .ecj-field--error .ecj-choices {
+    border-color: var(--ecj-error);
+}
+
+.ecj-counter {
+    font-size: 13px;
+    text-align: right;
+    color: var(--ecj-muted);
+}
+
+.ecj-error {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ecj-error);
+}
+
+.ecj-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    border: 2px solid transparent;
+    border-radius: 5px;
+}
+
+.ecj-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.ecj-choice input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--ecj-gold);
+}
+
+.ecj-files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 20px;
+    border: 2px dashed #5b6067;
+    border-radius: 5px;
+    background: var(--ecj-field);
+}
+
+.ecj-files > i {
+    font-size: 30px;
+    line-height: 1;
+    color: var(--ecj-gold);
+}
+
+.ecj-files-main {
+    display: flex;
+    flex: 1 1 260px;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ecj-files input[type="file"] {
+    width: 100%;
+    color: var(--ecj-muted);
+    font: inherit;
+    font-size: 14px;
+}
+
+.ecj-files input[type="file"]::file-selector-button {
+    min-height: 44px;
+    margin-right: 12px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 15px;
+    background: var(--ecj-gold);
+    color: var(--theme-button-color);
+    font: bold 16px/1.5 var(--theme-font-family);
+    cursor: pointer;
+}
+
+.ecj-files input[type="file"]::file-selector-button:hover {
+    background: #D4780A;
+}
+
+.ec-jobs .ecj-button {
+    --theme-button-background-2: #D4780A;
+    display: inline-block;
+    padding: 15px 20px;
+    border-radius: 15px;
+    font: bold 16px/1.5 var(--theme-font-family);
+    text-align: center;
+    text-decoration: none;
+}
+
+.ec-jobs .ecj-button::before,
+.ec-jobs .ecj-button::after {
+    content: attr(data-text) / "";
+    padding: inherit;
+}
+
+.ec-jobs .ecj-button--small {
+    padding: 10px 15px;
+}
+
+.ec-jobs .ecj-button--closed {
+    background: #484848;
+    color: #fff;
+    cursor: not-allowed;
+}
+
+.ec-jobs .ecj-button--closed::before,
+.ec-jobs .ecj-button--closed::after {
+    content: none;
+}
+
+.ec-jobs .ecj-button:disabled {
+    opacity: .6;
+    pointer-events: none;
+}
+
+.ecj-card .ecj-button {
+    width: 100%;
+}
+
+.ecj-submit {
+    align-self: flex-end;
+}
+
+.ecj-link-box {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.ecj-link-box > div {
+    flex: 1 1 260px;
+}
+
+.ec-jobs .ecj-link-box .ecj-input {
+    border-color: #5b6067;
+}
+
+.ecj-items {
+    display: flex;
+    flex: 1 0 100%;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ecj-items li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 12px;
+    border-radius: 5px;
+    background: var(--ecj-block);
+}
+
+.ecj-items span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ecj-items button {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: #fff;
+}
+
+.ecj-items button:hover {
+    color: var(--ecj-error);
+}
+
+.ecj-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+}
+
+.ecj-status .ecj-title {
+    font-size: 30px;
+}
+
+.ecj-state {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.ecj-state--pending,
+.ecj-state--reviewing {
+    color: var(--ecj-gold);
+}
+
+.ecj-state--accepted {
+    color: #6fdc8c;
+}
+
+.ecj-state--refused {
+    color: var(--ecj-error);
+}
+
+.ecj-answer {
+    gap: 8px;
+}
+
+.ecj-answer h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--ecj-muted);
+}
+
+.ecj-answer p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.ecj-attachments {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+    gap: 12px;
+}
+
+.ecj-attachment {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 5px;
+    background: var(--ecj-field);
+}
+
+.ecj-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 130px;
+    border: 0;
+    object-fit: contain;
+    font-size: 40px;
+}
+
+.ecj-attachment-name {
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (min-width: 1240px) {
+    .ec-jobs {
+        --ecj-width: 1200px;
+    }
+
+    .ec-jobs--list {
+        --ecj-width: 1140px;
+    }
+
+    .ec-jobs--status {
+        --ecj-width: 900px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ec-jobs .ecj-button,
+    .ec-jobs .ecj-button::before,
+    .ec-jobs .ecj-button::after {
+        transition: none !important;
+    }
+}
+
+@media (max-width: 699px) {
+    .ec-jobs {
+        padding: 24px 12px 48px;
+    }
+
+    .ecj-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ecj-block,
+    .ecj-aside {
+        padding: 20px 16px;
+    }
+
+    .ecj-status .ecj-title {
+        font-size: 22px;
+    }
+
+    .ecj-submit {
+        align-self: stretch;
+    }
+}

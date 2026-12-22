@@ -2,40 +2,38 @@
 
 @section('title', trans('jobs::messages.nav_title'))
 
+@push('styles')
+    <link rel="stylesheet" href="{{ plugin_asset('jobs', 'css/jobs.css') }}">
+@endpush
+
 @section('content')
-    <div class="container content">
-        <h1 class="mb-4">{{ trans('jobs::messages.nav_title') }}</h1>
-        <div class="row g-3">
-            @forelse($positions as $position)
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100">
-                        <div class="card-body d-flex flex-column">
-                            <h5 class="card-title">{{ $position->translatedName() }}</h5>
-                            @if($position->description)
-                                <p class="card-text">{!! \Illuminate\Support\Str::limit(strip_tags($position->translatedDescription()), 150) !!}</p>
-                            @endif
-                            @if(!empty($position->keywords))
-                                <div class="mb-2">
-                                    @foreach($position->keywords as $keyword)
-                                        <span class="badge bg-secondary">{{ $keyword }}</span>
-                                    @endforeach
-                                </div>
-                            @endif
-                            @if($position->show_applications_count)
-                                <div class="small text-muted mb-2">{{ $position->applications_count ?? $position->active_applications_count }} {{ trans('jobs::messages.applications_count_label') }}</div>
-                            @endif
-                            @if(! $position->is_open)
-                                <span class="badge bg-secondary mb-2">{{ trans('jobs::messages.closed_badge') }}</span>
-                            @endif
-                            <a href="{{ route('jobs.show', $position) }}" class="btn btn-primary d-block mt-auto">{{ trans('jobs::messages.apply') }}</a>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <div class="col-12">
-                    <div class="alert alert-info">{{ trans('jobs::messages.no_positions') }}</div>
-                </div>
-            @endforelse
+    <div class="ec-jobs ec-jobs--list">
+        @if($positions->isEmpty())
+            <p>{{ trans('jobs::messages.no_positions') }}</p>
+        @endif
+        <div class="ecj-grid">
+            @foreach($positions as $position)
+                <article class="ecj-card">
+                    <h2>
+                        @if($position->icon)<i class="bi bi-{{ $position->icon }}" aria-hidden="true"></i>@endif
+                        {{ $position->translatedName() }}
+                    </h2>
+                    <p>{{ $position->shortSummary() }}</p>
+                    @if(! empty($position->keywords))
+                        <p class="ecj-meta">{{ implode(', ', $position->keywords) }}</p>
+                    @endif
+                    @if($position->show_applications_count)
+                        <p class="ecj-meta">{{ $position->applications_count }} {{ trans('jobs::messages.applications_count_label') }}</p>
+                    @endif
+                    @if($activeApplications->has($position->id))
+                        <a data-text="{{ trans('jobs::messages.form.view_mine') }}" class="btn-theme-second ecj-button" href="{{ route('jobs.status', $activeApplications[$position->id]) }}">{{ trans('jobs::messages.form.view_mine') }}</a>
+                    @elseif($position->isAcceptingApplications())
+                        <a data-text="{{ trans('jobs::messages.apply') }}" class="btn-theme ecj-button" href="{{ route('jobs.show', $position) }}" aria-label="{{ trans('jobs::messages.apply') }} : {{ $position->translatedName() }}">{{ trans('jobs::messages.apply') }}</a>
+                    @else
+                        <span class="ecj-button ecj-button--closed">{{ trans('jobs::messages.closed_badge') }}</span>
+                    @endif
+                </article>
+            @endforeach
         </div>
     </div>
 @endsection

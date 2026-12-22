@@ -21,7 +21,12 @@ class ApplicationController extends Controller
             $query->whereIn('status', self::ACTIVE_STATUSES);
         }])->orderBy('order')->get();
 
-        return view('jobs::index', ['positions' => $positions]);
+        $activeApplications = Application::where('user_id', Auth::id() ?? 0)
+            ->whereIn('status', self::ACTIVE_STATUSES)
+            ->get()
+            ->keyBy('position_id');
+
+        return view('jobs::index', ['positions' => $positions, 'activeApplications' => $activeApplications]);
     }
 
     public function show(Position $position)
@@ -51,6 +56,13 @@ class ApplicationController extends Controller
         $attributes = [];
         $fields = $position->fields()->orderBy('order')->get();
 
+        $request->merge(collect($fields)
+            ->where('type', 'textarea')
+            ->map(fn ($field) => 'field_'.$field->id)
+            ->filter(fn ($key) => is_string($request->input($key)))
+            ->mapWithKeys(fn ($key) => [$key => str_replace("\r\n", "\n", $request->input($key))])
+            ->all());
+
         foreach ($fields as $field) {
             if ($field->type === 'html') {
                 continue;
@@ -73,7 +85,9 @@ class ApplicationController extends Controller
                 $rules[$key . '_files'] = ['nullable', 'array'];
                 $rules[$key . '_files.*'] = ['file'];
                 $rules[$key . '_urls'] = ['nullable', 'array'];
-                $rules[$key . '_urls.*'] = ['string', 'url'];
+                $rules[$key . '_urls.*'] = ['string', 'url:http,https'];
+                $attributes[$key . '_files.*'] = $field->label;
+                $attributes[$key . '_urls.*'] = $field->label;
                 continue;
             }
 

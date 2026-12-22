@@ -7,6 +7,18 @@
         <label class="form-label">{{ trans('jobs::messages.positions.form.description') }}</label>
         <textarea class="form-control html-editor" name="description" rows="6">{{ old('description', $position->description ?? '') }}</textarea>
     </div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-8">
+            <label class="form-label" for="summaryInput">{{ trans('jobs::messages.positions.form.summary') }}</label>
+            <input class="form-control @error('summary') is-invalid @enderror" id="summaryInput" name="summary" maxlength="255" value="{{ old('summary', $position->summary ?? '') }}">
+            @error('summary')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="iconInput">{{ trans('jobs::messages.positions.form.icon') }}</label>
+            <input class="form-control @error('icon') is-invalid @enderror" id="iconInput" name="icon" maxlength="50" pattern="[a-z0-9\-]+" placeholder="shield-check" value="{{ old('icon', $position->icon ?? '') }}">
+            @error('icon')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        </div>
+    </div>
     <div class="row g-3">
         <div class="col-md-3">
             <label class="form-label">{{ trans('jobs::messages.positions.form.open') }}</label>
@@ -65,6 +77,10 @@
                         <option value="html">Free-Text/HTML Block</option>
                         <option value="attachment">Attachment / Upload</option>
                     </select>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label">{{ trans('jobs::messages.positions.form.section') }}</label>
+                    <input class="form-control" maxlength="100" data-name="section">
                 </div>
                 <div class="mb-2">
                     <label class="form-label">Column Width</label>

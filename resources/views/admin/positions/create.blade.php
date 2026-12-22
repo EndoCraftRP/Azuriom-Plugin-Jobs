@@ -5,7 +5,7 @@
 @include('admin.elements.editor')
 
 @push('footer-scripts')
-    <script src="{{ plugin_asset('jobs', 'js/admin.js') }}"></script>
+    <script src="{{ plugin_asset('jobs', 'js/position-form.js') }}"></script>
 @endpush
 
 @section('content')
