@@ -93,13 +93,13 @@
                     <p class="ecj-hint" id="{{ $key }}_hint">{{ trans('jobs::messages.attachment_limits', ['max_files' => $maxFiles, 'max_size' => $maxSize, 'extensions' => $extensions->implode(', ')]) }}</p>
                 </div>
                 @if($allowUrls)
-                    <button type="button" data-text="{{ trans('jobs::messages.form.add_link') }}" class="btn-theme-second ecj-button ecj-button--small" data-link-toggle aria-expanded="false" aria-controls="{{ $key }}_link_box">{{ trans('jobs::messages.form.add_link') }}</button>
+                    <button type="button" data-text="{{ trans('jobs::messages.form.add_link') }}" class="btn-theme-second ecj-button" data-link-toggle aria-expanded="false" aria-controls="{{ $key }}_link_box">{{ trans('jobs::messages.form.add_link') }}</button>
                     <div class="ecj-link-box" id="{{ $key }}_link_box" data-link-box hidden>
                         <div>
                             <label class="ecj-label" for="{{ $key }}_link">{{ trans('jobs::messages.form.link_label') }}</label>
                             <input class="ecj-input" type="url" id="{{ $key }}_link" data-link-input placeholder="https://" aria-describedby="{{ $describedBy }}">
                         </div>
-                        <button type="button" data-text="{{ trans('messages.actions.add') }}" class="btn-theme-second ecj-button ecj-button--small" data-link-add>{{ trans('messages.actions.add') }}</button>
+                        <button type="button" data-text="{{ trans('messages.actions.add') }}" class="btn-theme-second ecj-button" data-link-add>{{ trans('messages.actions.add') }}</button>
                     </div>
                 @endif
                 <ul class="ecj-items" data-items hidden></ul>
