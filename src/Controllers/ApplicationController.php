@@ -15,6 +15,15 @@ class ApplicationController extends Controller
 {
     private const ACTIVE_STATUSES = ['pending', 'reviewing'];
 
+    private const CONTENT_TYPES = [
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'pdf' => 'application/pdf',
+    ];
+
     public function index()
     {
         $positions = Position::withCount(['applications', 'applications as active_applications_count' => function ($query) {
@@ -198,6 +207,7 @@ class ApplicationController extends Controller
 
                 $allowedExtsStr = $field->option('allowed_extensions') ?: 'pdf,jpg,png,jpeg';
                 $allowedExts = array_map('trim', explode(',', strtolower($allowedExtsStr)));
+                $allowedTypes = array_intersect_key(self::CONTENT_TYPES, array_flip($allowedExts));
                 $maxSizeMB = (float) ($field->option('max_size') ?: 5);
                 $maxSizeBytes = $maxSizeMB * 1024 * 1024;
 
@@ -207,7 +217,8 @@ class ApplicationController extends Controller
                         continue;
                     }
                     $ext = strtolower($file->getClientOriginalExtension());
-                    if (!in_array($ext, $allowedExts, true)) {
+                    $wrongContent = isset(self::CONTENT_TYPES[$ext]) && !in_array($file->getMimeType(), $allowedTypes, true);
+                    if (!in_array($ext, $allowedExts, true) || $wrongContent) {
                         $validator->errors()->add($key, trans('jobs::messages.invalid_extension', ['extensions' => $allowedExtsStr]));
                     }
                     $totalSize += $file->getSize();

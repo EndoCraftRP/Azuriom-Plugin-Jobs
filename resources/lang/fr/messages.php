@@ -126,7 +126,7 @@ return [
     'enter_url' => 'Saisir une URL d\'image ou YouTube',
     'limit_reached' => 'Nombre maximal de fichiers atteint (:max).',
     'size_limit_exceeded' => 'La taille totale des fichiers dépasse la limite de :max Mo.',
-    'invalid_extension' => 'Extension de fichier invalide. Autorisées : :extensions',
+    'invalid_extension' => 'Fichier invalide. Formats acceptés : :extensions',
     'invalid_url' => 'URL invalide. Veuillez fournir un lien valide.',
     'untrusted_domain' => 'Ce domaine ne fait pas partie de la liste des domaines approuvés.',
     'delete_attachment' => 'Supprimer la pièce jointe',
