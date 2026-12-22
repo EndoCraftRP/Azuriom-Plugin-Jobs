@@ -19,7 +19,7 @@
 @section('content')
     <div class="ec-jobs ec-jobs--page">
         <div class="ecj-back">
-            <a href="{{ route('jobs.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ trans('jobs::messages.form.back') }}</a>
+            <a href="{{ route('jobs.index') }}" data-text="{{ trans('jobs::messages.form.back') }}" class="btn-theme-second ecj-button">{{ trans('jobs::messages.form.back') }}</a>
         </div>
 
         @if($activeApplication)
@@ -83,9 +83,7 @@
                     </section>
                 @endforeach
 
-                <button type="submit" class="ecj-submit">
-                    <span><i class="bi bi-send-fill" aria-hidden="true"></i> {{ trans('jobs::messages.form.submit') }}</span>
-                </button>
+                <button type="submit" data-text="{{ trans('jobs::messages.form.submit') }}" class="btn-theme ecj-button ecj-submit">{{ trans('jobs::messages.form.submit') }}</button>
             </form>
         @endif
     </div>

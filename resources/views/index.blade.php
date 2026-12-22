@@ -26,11 +26,11 @@
                         <p class="ecj-meta">{{ $position->applications_count }} {{ trans('jobs::messages.applications_count_label') }}</p>
                     @endif
                     @if($activeApplications->has($position->id))
-                        <a class="ecj-card-action" href="{{ route('jobs.status', $activeApplications[$position->id]) }}">{{ trans('jobs::messages.form.view_mine') }}</a>
+                        <a data-text="{{ trans('jobs::messages.form.view_mine') }}" class="btn-theme-second ecj-button" href="{{ route('jobs.status', $activeApplications[$position->id]) }}">{{ trans('jobs::messages.form.view_mine') }}</a>
                     @elseif($position->isAcceptingApplications())
-                        <a class="ecj-card-action" href="{{ route('jobs.show', $position) }}" aria-label="{{ trans('jobs::messages.apply') }} : {{ $position->translatedName() }}">{{ trans('jobs::messages.apply') }}</a>
+                        <a data-text="{{ trans('jobs::messages.apply') }}" class="btn-theme ecj-button" href="{{ route('jobs.show', $position) }}" aria-label="{{ trans('jobs::messages.apply') }} : {{ $position->translatedName() }}">{{ trans('jobs::messages.apply') }}</a>
                     @else
-                        <span class="ecj-card-action ecj-card-action--closed">{{ trans('jobs::messages.closed_badge') }}</span>
+                        <span class="ecj-button ecj-button--closed">{{ trans('jobs::messages.closed_badge') }}</span>
                     @endif
                 </article>
             @endforeach

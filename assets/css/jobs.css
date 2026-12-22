@@ -20,9 +20,7 @@
 }
 
 .ec-jobs {
-    --ecj-gold: #EBA800;
-    --ecj-gold-dark: #D4780A;
-    --ecj-ink: #1c1c1c;
+    --ecj-gold: var(--theme-button-background);
     --ecj-block: #101010;
     --ecj-aside: #484848;
     --ecj-field: #292d32;
@@ -97,29 +95,6 @@
     color: var(--ecj-muted);
 }
 
-.ecj-card-action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: 6px;
-    background: var(--ecj-gold);
-    color: var(--ecj-ink);
-    text-decoration: none;
-}
-
-a.ecj-card-action:hover {
-    background: #ffc02e;
-    color: var(--ecj-ink);
-}
-
-.ecj-card-action--closed {
-    background: #484848;
-    color: #fff;
-}
-
 .ec-jobs--page {
     display: flex;
     flex-wrap: wrap;
@@ -136,18 +111,6 @@ a.ecj-card-action:hover {
 
 .ecj-back {
     flex: 1 0 100%;
-}
-
-.ecj-back a {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 32px;
-    color: #fff;
-}
-
-.ecj-back a:hover {
-    color: var(--ecj-gold);
 }
 
 .ecj-title {
@@ -393,35 +356,59 @@ a.ecj-card-action:hover {
     margin-right: 12px;
     padding: 0 18px;
     border: 0;
-    border-radius: 5px;
+    border-radius: 15px;
     background: var(--ecj-gold);
-    color: var(--ecj-ink);
-    font: inherit;
+    color: var(--theme-button-color);
+    font: bold 16px/1.5 var(--theme-font-family);
     cursor: pointer;
 }
 
 .ecj-files input[type="file"]::file-selector-button:hover {
-    background: #ffc02e;
+    background: #D4780A;
 }
 
-.ecj-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 5px;
-    background: #484848;
-    color: #fff;
-    font: inherit;
+.ec-jobs .ecj-button {
+    --theme-button-background-2: #D4780A;
+    display: inline-block;
+    padding: 15px 20px;
+    border-radius: 15px;
+    font: bold 16px/1.5 var(--theme-font-family);
+    text-align: center;
     text-decoration: none;
 }
 
-.ecj-button:hover {
-    background: #5a5a5a;
+.ec-jobs .ecj-button::before,
+.ec-jobs .ecj-button::after {
+    content: attr(data-text) / "";
+    padding: inherit;
+}
+
+.ec-jobs .ecj-button--small {
+    padding: 10px 15px;
+}
+
+.ec-jobs .ecj-button--closed {
+    background: #484848;
     color: #fff;
+    cursor: not-allowed;
+}
+
+.ec-jobs .ecj-button--closed::before,
+.ec-jobs .ecj-button--closed::after {
+    content: none;
+}
+
+.ec-jobs .ecj-button:disabled {
+    opacity: .6;
+    pointer-events: none;
+}
+
+.ecj-card .ecj-button {
+    width: 100%;
+}
+
+.ecj-submit {
+    align-self: flex-end;
 }
 
 .ecj-link-box {
@@ -477,43 +464,6 @@ a.ecj-card-action:hover {
 
 .ecj-items button:hover {
     color: var(--ecj-error);
-}
-
-.ecj-submit {
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: var(--ecj-gold-dark);
-}
-
-.ecj-submit > span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 46px;
-    padding: 0 28px;
-    background: var(--ecj-gold);
-    clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
-    color: var(--ecj-ink);
-    font-family: "EC Bungee", "EC Poppins", sans-serif;
-    font-size: 16px;
-    text-transform: uppercase;
-}
-
-.ecj-submit i {
-    font-size: 18px;
-    line-height: 1;
-}
-
-.ecj-submit:hover > span,
-.ecj-submit:focus-visible > span {
-    background: #ffc02e;
-}
-
-.ecj-submit:disabled {
-    opacity: .6;
 }
 
 .ecj-status {
@@ -616,6 +566,14 @@ a.ecj-card-action:hover {
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .ec-jobs .ecj-button,
+    .ec-jobs .ecj-button::before,
+    .ec-jobs .ecj-button::after {
+        transition: none !important;
+    }
+}
+
 @media (max-width: 699px) {
     .ec-jobs {
         padding: 24px 12px 48px;
@@ -630,12 +588,11 @@ a.ecj-card-action:hover {
         padding: 20px 16px;
     }
 
-    .ecj-submit > span {
-        padding: 0 16px;
-        font-size: 14px;
-    }
-
     .ecj-status .ecj-title {
         font-size: 22px;
+    }
+
+    .ecj-submit {
+        align-self: stretch;
     }
 }

@@ -13,7 +13,7 @@
 @section('content')
     <div class="ec-jobs ec-jobs--page ec-jobs--status">
         <div class="ecj-back">
-            <a href="{{ route('jobs.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ trans('jobs::messages.form.back') }}</a>
+            <a href="{{ route('jobs.index') }}" data-text="{{ trans('jobs::messages.form.back') }}" class="btn-theme-second ecj-button">{{ trans('jobs::messages.form.back') }}</a>
         </div>
 
         <section class="ecj-block">
@@ -26,7 +26,7 @@
                 <form action="{{ route('jobs.cancel', $application) }}" method="POST">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="ecj-button">{{ trans('jobs::messages.cancel_application') }}</button>
+                    <button type="submit" data-text="{{ trans('jobs::messages.cancel_application') }}" class="btn-theme-second ecj-button ecj-button--small">{{ trans('jobs::messages.cancel_application') }}</button>
                 </form>
             @endif
         </section>
@@ -69,15 +69,15 @@
                                 @endif
                                 <div class="ecj-attachment-name" title="{{ $name }}">{{ $name }}</div>
                                 @if($isFile)
-                                    <a class="ecj-button" href="{{ $url }}"><i class="bi bi-download" aria-hidden="true"></i> {{ trans('jobs::messages.download') }}</a>
+                                    <a data-text="{{ trans('jobs::messages.download') }}" class="btn-theme-second ecj-button ecj-button--small" href="{{ $url }}">{{ trans('jobs::messages.download') }}</a>
                                 @elseif($isWeb)
-                                    <a class="ecj-button" href="{{ $url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> {{ trans('jobs::messages.open_link') }}</a>
+                                    <a data-text="{{ trans('jobs::messages.open_link') }}" class="btn-theme-second ecj-button ecj-button--small" href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ trans('jobs::messages.open_link') }}</a>
                                 @endif
                                 @can('jobs.applications')
                                     <form action="{{ route('jobs.attachments.delete', [$application, $field->id, $index]) }}" method="POST" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ trans('jobs::messages.confirm_delete_attachment') }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="ecj-button w-100"><i class="bi bi-trash" aria-hidden="true"></i> {{ trans('messages.actions.delete') }}</button>
+                                        <button type="submit" data-text="{{ trans('messages.actions.delete') }}" class="btn-theme-second ecj-button ecj-button--small w-100">{{ trans('messages.actions.delete') }}</button>
                                     </form>
                                 @endcan
                             </div>
