@@ -7,6 +7,7 @@ use Azuriom\Plugin\Jobs\Models\Application;
 use Azuriom\Plugin\Jobs\Models\Position;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -14,6 +15,15 @@ use Illuminate\Support\Str;
 class ApplicationController extends Controller
 {
     private const ACTIVE_STATUSES = ['pending', 'reviewing'];
+
+    private const CONTENT_TYPES = [
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'pdf' => 'application/pdf',
+    ];
 
     public function index()
     {
@@ -191,7 +201,7 @@ class ApplicationController extends Controller
                 if (!is_array($urls)) {
                     $urls = [$urls];
                 }
-                $urls = array_filter(array_map('trim', $urls));
+                $urls = array_filter(array_map('trim', array_filter($urls, 'is_string')));
 
                 $totalCount = count($files) + count($urls);
 
@@ -212,6 +222,7 @@ class ApplicationController extends Controller
 
                 $allowedExtsStr = $field->option('allowed_extensions') ?: 'pdf,jpg,png,jpeg';
                 $allowedExts = array_map('trim', explode(',', strtolower($allowedExtsStr)));
+                $allowedTypes = array_intersect_key(self::CONTENT_TYPES, array_flip($allowedExts));
                 $maxSizeMB = (float) ($field->option('max_size') ?: 5);
                 $maxSizeBytes = $maxSizeMB * 1024 * 1024;
 
@@ -221,7 +232,8 @@ class ApplicationController extends Controller
                         continue;
                     }
                     $ext = strtolower($file->getClientOriginalExtension());
-                    if (!in_array($ext, $allowedExts, true)) {
+                    $wrongContent = isset(self::CONTENT_TYPES[$ext]) && !in_array($file->getMimeType(), $allowedTypes, true);
+                    if (!in_array($ext, $allowedExts, true) || $wrongContent) {
                         $validator->errors()->add($key, trans('jobs::messages.invalid_extension', ['extensions' => $allowedExtsStr]));
                     }
                     $totalSize += $file->getSize();
@@ -363,12 +375,34 @@ class ApplicationController extends Controller
             }
         }
 
-        $application = Application::create([
-            'position_id' => $position->id,
-            'user_id' => Auth::id(),
-            'answers' => $answers,
-            'status' => 'pending',
-        ]);
+        $application = DB::transaction(function () use ($position, $answers) {
+            $locked = Position::lockForUpdate()->findOrFail($position->id);
+
+            if (! $locked->isAcceptingApplications() || $this->activeApplicationQuery($position)->exists()) {
+                return null;
+            }
+
+            return Application::create([
+                'position_id' => $position->id,
+                'user_id' => Auth::id(),
+                'answers' => $answers,
+                'status' => 'pending',
+            ]);
+        });
+
+        if ($application === null) {
+            foreach ($answers as $answer) {
+                foreach (is_array($answer) ? $answer : [] as $item) {
+                    if ($item['type'] === 'file') {
+                        @unlink(storage_path('app/'.$item['path']));
+                    }
+                }
+            }
+
+            $message = $this->activeApplicationQuery($position)->exists() ? 'already_applied' : 'position_closed';
+
+            return back()->with('error', trans('jobs::messages.'.$message));
+        }
 
         $webhook = setting('jobs.discord_webhook_url');
         if (! empty($webhook)) {

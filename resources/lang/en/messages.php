@@ -146,7 +146,7 @@ return [
     'attachment_limits' => 'Up to :max_files files, :max_size MB in total. Accepted formats: :extensions.',
     'limit_reached' => 'Maximum number of files reached (:max).',
     'size_limit_exceeded' => 'Total file size exceeds the :max MB limit.',
-    'invalid_extension' => 'Invalid file extension. Allowed: :extensions',
+    'invalid_extension' => 'Invalid file. Accepted formats: :extensions',
     'invalid_url' => 'Invalid URL. Please provide a valid link.',
     'untrusted_domain' => 'This domain is not in the trusted list of domains.',
     'delete_attachment' => 'Delete attachment',
