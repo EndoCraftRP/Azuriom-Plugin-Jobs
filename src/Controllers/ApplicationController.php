@@ -397,19 +397,15 @@ class ApplicationController extends Controller
                         }
 
                         $embed['fields'][] = [
-                            'name' => Str::limit($field->label, 250),
-                            'value' => Str::limit($value, 1000),
+                            'name' => $field->label,
+                            'value' => $value,
                             'inline' => false,
                         ];
                     }
                 }
 
-                if (count($embed['fields']) > 25) {
-                    $embed['fields'] = array_slice($embed['fields'], 0, 25);
-                }
-
                 Http::post($webhook, [
-                    'embeds' => [$embed],
+                    'embeds' => [$this->fitDiscordLimits($embed)],
                 ]);
             } catch (\Throwable $e) {
             }
@@ -438,6 +434,47 @@ class ApplicationController extends Controller
         $application->delete();
 
         return redirect()->route('jobs.index')->with('success', trans('jobs::messages.application_cancelled'));
+    }
+
+    private function fitDiscordLimits(array $embed): array
+    {
+        $fields = collect($embed['fields'])->take(25)->map(fn (array $field) => [
+            ...$field,
+            'name' => $this->limitUtf16($field['name'], 256),
+        ]);
+
+        $available = 6000 - $fields->sum(fn (array $field) => $this->utf16Length($field['name']))
+            - $this->utf16Length($embed['title'])
+            - $this->utf16Length($embed['description'] ?? '')
+            - $this->utf16Length($embed['footer']['text']);
+
+        $limit = 1024;
+        while ($limit > 1 && $fields->sum(fn (array $field) => min($limit, $this->utf16Length($field['value']))) > $available) {
+            $limit--;
+        }
+
+        $embed['fields'] = $fields->map(fn (array $field) => [
+            ...$field,
+            'value' => $this->limitUtf16($field['value'], $limit),
+        ])->all();
+
+        return $embed;
+    }
+
+    private function utf16Length(string $text): int
+    {
+        return strlen(mb_convert_encoding($text, 'UTF-16LE', 'UTF-8')) / 2;
+    }
+
+    private function limitUtf16(string $text, int $limit): string
+    {
+        if ($this->utf16Length($text) <= $limit) {
+            return $text;
+        }
+
+        $cut = mb_strcut(mb_convert_encoding($text, 'UTF-16LE', 'UTF-8'), 0, ($limit - 1) * 2, 'UTF-16LE');
+
+        return mb_convert_encoding($cut, 'UTF-8', 'UTF-16LE').'…';
     }
 
     private function activeApplicationQuery(Position $position)
