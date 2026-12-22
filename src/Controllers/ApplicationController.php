@@ -7,6 +7,7 @@ use Azuriom\Plugin\Jobs\Models\Application;
 use Azuriom\Plugin\Jobs\Models\Position;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -360,12 +361,34 @@ class ApplicationController extends Controller
             }
         }
 
-        $application = Application::create([
-            'position_id' => $position->id,
-            'user_id' => Auth::id(),
-            'answers' => $answers,
-            'status' => 'pending',
-        ]);
+        $application = DB::transaction(function () use ($position, $answers) {
+            $locked = Position::lockForUpdate()->findOrFail($position->id);
+
+            if (! $locked->isAcceptingApplications() || $this->activeApplicationQuery($position)->exists()) {
+                return null;
+            }
+
+            return Application::create([
+                'position_id' => $position->id,
+                'user_id' => Auth::id(),
+                'answers' => $answers,
+                'status' => 'pending',
+            ]);
+        });
+
+        if ($application === null) {
+            foreach ($answers as $answer) {
+                foreach (is_array($answer) ? $answer : [] as $item) {
+                    if ($item['type'] === 'file') {
+                        @unlink(storage_path('app/'.$item['path']));
+                    }
+                }
+            }
+
+            $message = $this->activeApplicationQuery($position)->exists() ? 'already_applied' : 'position_closed';
+
+            return back()->with('error', trans('jobs::messages.'.$message));
+        }
 
         $webhook = setting('jobs.discord_webhook_url');
         if (! empty($webhook)) {
