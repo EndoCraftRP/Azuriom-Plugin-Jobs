@@ -10,9 +10,12 @@ class RouteServiceProvider extends BaseRouteServiceProvider
     public function loadRoutes(): void
     {
         Route::middleware('web')
-            ->prefix($this->plugin->id)
+            ->prefix('candidature-staff')
             ->name($this->plugin->id.'.')
             ->group(plugin_path($this->plugin->id.'/routes/web.php'));
+
+        Route::redirect('jobs/{path?}', '/candidature-staff/{path?}', 308)
+            ->where('path', '.*');
 
         Route::middleware('admin-access')
             ->prefix('admin/'.$this->plugin->id)
