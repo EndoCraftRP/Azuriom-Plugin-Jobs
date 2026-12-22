@@ -177,7 +177,7 @@ class ApplicationController extends Controller
                 if (!is_array($urls)) {
                     $urls = [$urls];
                 }
-                $urls = array_filter(array_map('trim', $urls));
+                $urls = array_filter(array_map('trim', array_filter($urls, 'is_string')));
 
                 $totalCount = count($files) + count($urls);
 
