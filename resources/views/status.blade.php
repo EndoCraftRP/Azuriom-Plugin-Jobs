@@ -2,126 +2,91 @@
 
 @section('title', trans('jobs::messages.nav_title'))
 
+@push('styles')
+    <link rel="stylesheet" href="{{ plugin_asset('jobs', 'css/jobs.css') }}">
+@endpush
+
+@php
+    $icons = ['pending' => 'hourglass-split', 'reviewing' => 'search', 'accepted' => 'check-circle', 'refused' => 'x-circle'];
+@endphp
+
 @section('content')
-    <div class="container content">
-        <h1>{{ trans('jobs::messages.nav_title') }}</h1>
-        <p>{{ $application->position->translatedName() }}</p>
-        <span class="badge bg-{{ $application->statusColor() }}">
-            {{ $application->statusLabel() }}
-        </span>
-        @if($application->isActive())
-            <form action="{{ route('jobs.cancel', $application) }}" method="POST" class="mt-3">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="btn btn-outline-danger">{{ trans('jobs::messages.cancel_application') }}</button>
-            </form>
-        @endif
+    <div class="ec-jobs ec-jobs--page ec-jobs--status">
+        <div class="ecj-back">
+            <a href="{{ route('jobs.index') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> {{ trans('jobs::messages.form.back') }}</a>
+        </div>
+
+        <section class="ecj-block">
+            <div class="ecj-status">
+                <h2 class="ecj-title">{{ $application->position->translatedName() }}</h2>
+                <p class="ecj-state ecj-state--{{ $application->status }}"><i class="bi bi-{{ $icons[$application->status] ?? 'info-circle' }}" aria-hidden="true"></i> {{ $application->statusLabel() }}</p>
+            </div>
+            <p class="ecj-hint">{{ trans('jobs::messages.form.sent_at', ['date' => format_date($application->created_at, true)]) }}</p>
+            @if($application->isActive())
+                <form action="{{ route('jobs.cancel', $application) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="ecj-button">{{ trans('jobs::messages.cancel_application') }}</button>
+                </form>
+            @endif
+        </section>
 
         @if($application->public_note)
-            <div class="card my-3">
-                <div class="card-body">
-                    <h5 class="card-title">{{ trans('jobs::messages.public_note') }}</h5>
-                    <p class="card-text">{!! nl2br(e($application->public_note)) !!}</p>
-                </div>
-            </div>
+            <section class="ecj-block ecj-answer">
+                <h2 class="ecj-title">{{ trans('jobs::messages.public_note') }}</h2>
+                <p>{{ $application->public_note }}</p>
+            </section>
         @endif
 
-        <hr>
-        <h5>{{ trans('jobs::messages.answers_title') }}</h5>
-        @foreach($application->position->fields as $field)
-            @if($field->type === 'html')
-                <div class="mb-3">{!! $field->option('html', '') !!}</div>
-            @elseif($field->type === 'attachment')
-                <div class="mb-3">
-                    <strong>{{ $field->label }}</strong><br>
-                    @php
-                        $attachments = data_get($application->answers, $field->id);
-                    @endphp
-                    @if(!empty($attachments) && is_array($attachments))
-                        <div class="row g-2 mt-1">
-                            @foreach($attachments as $index => $item)
-                                <div class="col-md-6 col-lg-4">
-                                    <div class="card h-100">
-                                        <div class="card-body p-2 d-flex flex-column justify-content-between">
-                                            @if($item['type'] === 'file')
-                                                @php
-                                                    $ext = strtolower(pathinfo($item['path'] ?? '', PATHINFO_EXTENSION));
-                                                    $isImage = in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'gif'], true);
-                                                    $downloadUrl = route('jobs.attachments.download', [$application, basename($item['path'])]);
-                                                @endphp
-                                                @if($isImage)
-                                                    <div class="text-center mb-2 bg-dark rounded d-flex align-items-center justify-content-center" style="height: 120px;">
-                                                        <img src="{{ $downloadUrl }}" class="img-fluid rounded" style="max-height: 120px; object-fit: contain;" alt="{{ $item['name'] }}">
-                                                    </div>
-                                                @else
-                                                    <div class="text-center mb-2 bg-light rounded d-flex align-items-center justify-content-center" style="height: 120px; font-size: 2.5rem;">
-                                                        <i class="bi bi-file-earmark-text"></i>
-                                                    </div>
-                                                @endif
-                                                <div class="text-truncate font-weight-bold" title="{{ $item['name'] }}">{{ $item['name'] }}</div>
-                                                <div class="small text-muted mb-2">{{ round(($item['size'] ?? 0) / (1024 * 1024), 2) }} MB</div>
-                                                <div class="d-flex gap-1 justify-content-between mt-auto">
-                                                    <a href="{{ $downloadUrl }}" class="btn btn-sm btn-primary w-100"><i class="bi bi-download"></i> {{ trans('jobs::messages.download') }}</a>
-                                                    @if(auth()->user()?->can('jobs.applications'))
-                                                        <form action="{{ route('jobs.attachments.delete', [$application, $field->id, $index]) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ trans('jobs::messages.confirm_delete_attachment') }}');">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
-                                                        </form>
-                                                    @endif
-                                                </div>
-                                            @elseif($item['type'] === 'url')
-                                                @php
-                                                    $url = $item['value'] ?? '';
-                                                    $isYoutube = false;
-                                                    $ytEmbedUrl = '';
-                                                    if (preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $url, $match)) {
-                                                        $isYoutube = true;
-                                                        $ytEmbedUrl = "https://www.youtube.com/embed/" . $match[1];
-                                                    }
-                                                    $isImageUrl = preg_match('/\.(jpg|jpeg|png|webp|gif|svg)$/i', $url) || preg_match('/imgur\.com/i', $url);
-                                                @endphp
-                                                @if($isYoutube)
-                                                    <div class="ratio ratio-16x9 mb-2" style="position: relative; overflow: hidden; padding-top: 56.25%;">
-                                                        <iframe src="{{ $ytEmbedUrl }}" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;" allowfullscreen></iframe>
-                                                    </div>
-                                                @elseif($isImageUrl)
-                                                    <div class="text-center mb-2 bg-dark rounded d-flex align-items-center justify-content-center" style="height: 120px;">
-                                                        <img src="{{ $url }}" class="img-fluid rounded" style="max-height: 120px; object-fit: contain;" alt="Image URL">
-                                                    </div>
-                                                @else
-                                                    <div class="text-center mb-2 bg-light rounded d-flex align-items-center justify-content-center" style="height: 120px; font-size: 2.5rem;">
-                                                        <i class="bi bi-link-45deg"></i>
-                                                    </div>
-                                                @endif
-                                                <div class="text-truncate font-weight-bold" title="{{ $url }}">{{ $url }}</div>
-                                                <div class="small text-muted mb-2">{{ trans('jobs::messages.web_link') }}</div>
-                                                <div class="d-flex gap-1 justify-content-between mt-auto">
-                                                    <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary w-100"><i class="bi bi-box-arrow-up-right"></i> {{ trans('jobs::messages.open_link') }}</a>
-                                                    @if(auth()->user()?->can('jobs.applications'))
-                                                        <form action="{{ route('jobs.attachments.delete', [$application, $field->id, $index]) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ trans('jobs::messages.confirm_delete_attachment') }}');">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i></button>
-                                                        </form>
-                                                    @endif
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <span class="text-muted">-</span>
-                    @endif
-                </div>
-            @else
-                <div class="mb-2">
-                    <strong>{{ $field->label }}</strong><br>
-                    <span>{{ data_get($application->answers, $field->id) ?? '-' }}</span>
-                </div>
-            @endif
+        <h2 class="ecj-title">{{ trans('jobs::messages.answers_title') }}</h2>
+
+        @foreach($application->position->fields->where('type', '!=', 'html') as $field)
+            @php
+                $answer = data_get($application->answers, $field->id);
+            @endphp
+            <section class="ecj-block ecj-answer">
+                <h3>{{ $field->label }}</h3>
+                @if(is_array($answer) && $answer !== [])
+                    <div class="ecj-attachments">
+                        @foreach($answer as $index => $item)
+                            @php
+                                $isFile = $item['type'] === 'file';
+                                $url = $isFile ? route('jobs.attachments.download', [$application, basename($item['path'])]) : ($item['value'] ?? '');
+                                $name = $isFile ? $item['name'] : $url;
+                                $isWeb = $isFile || Str::startsWith(Str::lower($url), ['http://', 'https://']);
+                                $isImage = $isFile
+                                    ? in_array(strtolower(pathinfo($item['path'], PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp', 'gif'], true)
+                                    : (bool) preg_match('/\.(jpg|jpeg|png|webp|gif|svg)$/i', $url);
+                                $youtube = ! $isFile && preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $url, $match) ? $match[1] : null;
+                            @endphp
+                            <div class="ecj-attachment">
+                                @if($youtube)
+                                    <iframe class="ecj-preview" src="https://www.youtube.com/embed/{{ $youtube }}" title="{{ $name }}" allowfullscreen></iframe>
+                                @elseif($isImage && $isWeb)
+                                    <img class="ecj-preview" src="{{ $url }}" alt="{{ $name }}" loading="lazy">
+                                @else
+                                    <span class="ecj-preview"><i class="bi bi-{{ $isFile ? 'file-earmark-text' : 'link-45deg' }}" aria-hidden="true"></i></span>
+                                @endif
+                                <div class="ecj-attachment-name" title="{{ $name }}">{{ $name }}</div>
+                                @if($isFile)
+                                    <a class="ecj-button" href="{{ $url }}"><i class="bi bi-download" aria-hidden="true"></i> {{ trans('jobs::messages.download') }}</a>
+                                @elseif($isWeb)
+                                    <a class="ecj-button" href="{{ $url }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> {{ trans('jobs::messages.open_link') }}</a>
+                                @endif
+                                @can('jobs.applications')
+                                    <form action="{{ route('jobs.attachments.delete', [$application, $field->id, $index]) }}" method="POST" onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ trans('jobs::messages.confirm_delete_attachment') }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="ecj-button w-100"><i class="bi bi-trash" aria-hidden="true"></i> {{ trans('messages.actions.delete') }}</button>
+                                    </form>
+                                @endcan
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p>{{ filled($answer) ? $answer : '-' }}</p>
+                @endif
+            </section>
         @endforeach
     </div>
 @endsection
