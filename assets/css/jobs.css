@@ -558,14 +558,6 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .ec-jobs .ecj-button,
-    .ec-jobs .ecj-button::before,
-    .ec-jobs .ecj-button::after {
-        transition: none !important;
-    }
-}
-
 @media (max-width: 699px) {
     .ec-jobs {
         padding: 24px 12px 48px;
