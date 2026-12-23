@@ -3,7 +3,7 @@
 @section('title', trans('jobs::messages.nav_title'))
 
 @push('styles')
-    <link rel="stylesheet" href="{{ plugin_asset('jobs', 'css/jobs.css') }}">
+    <link rel="stylesheet" href="{{ plugin_asset('jobs', 'css/jobs.css').'?v='.plugins()->findDescription('jobs')->version }}">
 @endpush
 
 @section('content')

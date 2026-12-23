@@ -352,27 +352,22 @@
 }
 
 .ecj-files input[type="file"]::file-selector-button {
-    min-height: 44px;
     margin-right: 12px;
-    padding: 0 18px;
+    padding: 5px 15px;
     border: 0;
-    border-radius: 15px;
+    border-radius: 5px;
     background: var(--ecj-gold);
     color: var(--theme-button-color);
-    font: bold 16px/1.5 var(--theme-font-family);
+    font: 16px/1.5 var(--theme-font-family);
     cursor: pointer;
 }
 
 .ecj-files input[type="file"]::file-selector-button:hover {
-    background: #D4780A;
+    background: var(--theme-button-background-2);
 }
 
 .ec-jobs .ecj-button {
-    --theme-button-background-2: #D4780A;
-    display: inline-block;
-    padding: 15px 20px;
-    border-radius: 15px;
-    font: bold 16px/1.5 var(--theme-font-family);
+    font: 16px/1.5 var(--theme-font-family);
     text-align: center;
     text-decoration: none;
 }
@@ -380,14 +375,11 @@
 .ec-jobs .ecj-button::before,
 .ec-jobs .ecj-button::after {
     content: attr(data-text) / "";
-    padding: inherit;
-}
-
-.ec-jobs .ecj-button--small {
-    padding: 10px 15px;
 }
 
 .ec-jobs .ecj-button--closed {
+    padding: 5px 15px;
+    border-radius: 5px;
     background: #484848;
     color: #fff;
     cursor: not-allowed;
